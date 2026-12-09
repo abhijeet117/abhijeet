@@ -1,0 +1,236 @@
+:root {
+  --accent: #cceb00;
+  --accent-hover: #bfe600;
+  --ink: #000;
+  --paper: #e1e1e1;
+  --paper-2: #d7d7d7;
+  --panel: #131313;
+  --white: #fff;
+  --muted: #4f4f4f;
+  --muted-dark: #a3a3a3;
+  --focus: var(--ink);
+
+  --ease-nav: cubic-bezier(0.77, 0, 0.18, 1);
+  --ease-bounce: cubic-bezier(0.47, 1.64, 0.41, 0.8);
+  --ease-press: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  --pad: 2.5rem;
+  --nav-h: 3rem;
+
+  --grain: url("/grain.png");
+
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: clamp(87.5%, 1.75svmin, 137.5%);
+  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+  scrollbar-width: none;
+}
+
+html::-webkit-scrollbar {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  html {
+    font-size: clamp(87.5%, 1.75svmax, 112.5%);
+  }
+  :root {
+    --pad: 1.5rem;
+  }
+}
+
+body {
+  min-height: 100svh;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  line-height: 1.5;
+  overflow-x: clip;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--grain), radial-gradient(120% 90% at 30% 20%, var(--paper) 40%, var(--paper-2));
+  pointer-events: none;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 200;
+  padding: 0.75rem 1.25rem;
+  background: var(--accent);
+  border: 0.1rem solid var(--ink);
+  border-radius: 2rem;
+  font-weight: 600;
+  text-decoration: none;
+  transform: translateY(-200%);
+  transition: transform 0.3s var(--ease-nav);
+}
+
+.skip-link:focus-visible {
+  transform: none;
+}
+
+/* Lime pill used by nav CTA, hero CTA, apply buttons. */
+.btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 3rem;
+  padding: 0 1.4rem;
+  background: var(--accent);
+  color: var(--ink);
+  border: 0.1rem solid var(--ink);
+  border-radius: 2rem;
+  font-family: var(--font-wide);
+  font-size: 0.8rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  overflow: hidden;
+  isolation: isolate;
+  transition: transform 0.2s ease;
+}
+
+.btn > span {
+  display: inline-block;
+  transform: scaleY(1.3);
+}
+
+.btn::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0;
+  z-index: -1;
+  background: linear-gradient(to right, var(--accent), hsl(81 100% 50%));
+  filter: blur(1rem);
+  opacity: 0;
+  transition: width 0.5s ease, opacity 0.5s ease;
+}
+
+@media (hover: hover) {
+  .btn:hover::before {
+    width: 100%;
+    opacity: 1;
+  }
+}
+
+.btn:active {
+  transform: scale(0.95);
+}
+
+/* Below-the-fold sections with explicit heights skip layout and paint until they approach
+   the viewport. Auto-height sections are not deferred so ScrollTrigger positions stay exact. */
+.deferred {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 100vw auto 160svh;
+}
+
+.label {
+  font-family: var(--font-wide);
+  font-size: 0.85em;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.heading {
+  font-size: 2.5em;
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+}
+
+.information {
+  font-size: 1.3em;
+  letter-spacing: 0.05em;
+  line-height: 1.5;
+}
+
+/* Lenis smooth scrolling (desktop pointers only; touch devices keep native scrolling). */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: clip;
+}
+
+/* While the intro loader runs the page stays at the top. */
+html.loading,
+html.loading body {
+  overflow: hidden !important;
+}
