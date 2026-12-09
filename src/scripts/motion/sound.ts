@@ -1,9 +1,10 @@
 import { $, $$, gsap, lenis } from "./core";
+import { withBase } from "../../lib/paths";
 
 // Background music: an entry gate offers music or silence (the click is
 // also the gesture browsers require before playing sound), then a record button toggles it.
 // The track is only fetched if music is chosen. It pauses while the tab is hidden.
-const TRACK = "/media/music.mp3";
+const TRACK = withBase("/media/music.mp3");
 const VOLUME = 0.6;
 
 let audio: HTMLAudioElement | null = null;

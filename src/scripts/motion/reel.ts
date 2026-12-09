@@ -8,12 +8,14 @@
 // and stalled playback (measured). Instead the same fragmented MP4 is fed to Media Source
 // Extensions again and again with continuous timestamps, so the loop has no seam. Browsers
 // without MSE (iOS Safari before ManagedMediaSource support) keep the native loop.
+import { withBase } from "../../lib/paths";
+
 export const video = document.querySelector<HTMLVideoElement>("[data-reel]");
 
 const DURATION = 26.2;
 const SOURCES = [
-  { media: "(max-width: 768px)", src: "/media/reel-480.mp4", type: 'video/mp4; codecs="avc1.640028"' },
-  { media: "all", src: "/media/reel-720.mp4", type: 'video/mp4; codecs="avc1.640032"' },
+  { media: "(max-width: 768px)", src: withBase("/media/reel-480.mp4"), type: 'video/mp4; codecs="avc1.640028"' },
+  { media: "all", src: withBase("/media/reel-720.mp4"), type: 'video/mp4; codecs="avc1.640032"' },
 ];
 
 const nativeLoop = (v: HTMLVideoElement) => {

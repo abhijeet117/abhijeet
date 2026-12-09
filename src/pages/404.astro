@@ -3,6 +3,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import { profile } from "../data/profile";
 import { websiteNode, personRefNode } from "../lib/schema";
 import { portraitShare } from "../lib/portrait";
+import { withBase } from "../lib/paths";
 
 const ctx = { site: Astro.site!, portraitUrl: portraitShare.src };
 const jsonLd = { "@context": "https://schema.org", "@graph": [websiteNode(ctx), personRefNode(ctx)] };
@@ -13,8 +14,8 @@ const jsonLd = { "@context": "https://schema.org", "@graph": [websiteNode(ctx), 
     <p class="nf-code" aria-hidden="true">404</p>
     <h1 class="nf-title">This page does not exist.</h1>
     <ul class="nf-links">
-      <li><a class="btn" href="/"><span>Home</span></a></li>
-      <li><a class="btn" href="/contributions/"><span>All PRs</span></a></li>
+      <li><a class="btn" href={withBase("/")}><span>Home</span></a></li>
+      <li><a class="btn" href={withBase("/contributions/")}><span>All PRs</span></a></li>
     </ul>
   </main>
 </BaseLayout>

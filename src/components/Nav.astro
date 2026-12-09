@@ -1,6 +1,7 @@
 ---
 import Logo from "./Logo.astro";
 import { profile } from "../data/profile";
+import { withBase } from "../lib/paths";
 
 const links = [
   { href: "#top", label: "Home" },
@@ -16,7 +17,7 @@ const links = [
 ---
 
 <header class="nav">
-  <a class="nav-logo" href="/" aria-label={`${profile.name}, home`} data-cursor-mini>
+  <a class="nav-logo" href={withBase("/")} aria-label={`${profile.name}, home`} data-cursor-mini>
     <Logo />
   </a>
   <a class="btn nav-cta" href={`mailto:${profile.email}`} data-cursor-mini><span>Say hello</span></a>
@@ -37,7 +38,7 @@ const links = [
           ))
         }
         <li>
-          <a class="nav-link" href="/contributions/" data-cursor-mini><span>All PRs</span></a>
+          <a class="nav-link" href={withBase("/contributions/")} data-cursor-mini><span>All PRs</span></a>
         </li>
       </ul>
     </nav>

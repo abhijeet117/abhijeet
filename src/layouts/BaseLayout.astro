@@ -3,6 +3,7 @@ import { Font } from "astro:assets";
 import "../styles/global.css";
 import { profile } from "../data/profile";
 import { OG_IMAGE, SITE_LOCALE, SITE_NAME, absolute } from "../lib/site";
+import { withBase } from "../lib/paths";
 
 interface Props {
   title: string;
@@ -38,11 +39,11 @@ const ld = JSON.stringify(jsonLd).replace(/</g, "\\u003c");
     <meta name="theme-color" content={themeColor} />
     <meta name="generator" content={Astro.generator} />
 
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="icon" href="/favicon.ico" sizes="32x32" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
-    <link rel="alternate" type="text/plain" href="/llms.txt" title="Plain-text profile summary" />
+    <link rel="icon" href={withBase("/favicon.svg")} type="image/svg+xml" />
+    <link rel="icon" href={withBase("/favicon.ico")} sizes="32x32" />
+    <link rel="apple-touch-icon" href={withBase("/apple-touch-icon.png")} />
+    <link rel="sitemap" type="application/xml" href={withBase("/sitemap.xml")} />
+    <link rel="alternate" type="text/plain" href={withBase("/llms.txt")} title="Plain-text profile summary" />
 
     <meta property="og:type" content={ogType} />
     <meta property="og:site_name" content={SITE_NAME} />

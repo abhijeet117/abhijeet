@@ -2,6 +2,7 @@
 import LedgerRow from "./LedgerRow.astro";
 import { profile } from "../data/profile";
 import { repoGroups, totals } from "../lib/contributions";
+import { withBase } from "../lib/paths";
 ---
 
 <section id="contributions" class="ledger" aria-labelledby="ledger-title">
@@ -21,7 +22,7 @@ import { repoGroups, totals } from "../lib/contributions";
   </div>
 
   <p class="ledger-more">
-    <a href="/contributions/">Search and filter all {totals.prs} pull requests by repository</a>
+    <a href={withBase("/contributions/")}>Search and filter all {totals.prs} pull requests by repository</a>
   </p>
 </section>
 

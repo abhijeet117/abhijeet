@@ -1,6 +1,7 @@
 ---
 import { contributions } from "../data/contributions";
 import { totals, formatDate, formatMonth } from "../lib/contributions";
+import { withBase } from "../lib/paths";
 
 // Oldest first: scrolling plays the merges back in the order they happened.
 const frames = [...contributions].sort((a, b) => a.mergedAt.localeCompare(b.mergedAt));
@@ -34,7 +35,7 @@ const frames = [...contributions].sort((a, b) => a.mergedAt.localeCompare(b.merg
       <p class="information">
         {totals.repos} upstream projects, merged between {formatMonth(totals.earliest.mergedAt)} and {formatMonth(totals.latest.mergedAt)}. Every row links to the merged diff on GitHub.
       </p>
-      <a class="joinbtn" href="/contributions/" data-cursor-mini>Browse all {totals.prs}</a>
+      <a class="joinbtn" href={withBase("/contributions/")} data-cursor-mini>Browse all {totals.prs}</a>
     </div>
   </div>
 </section>

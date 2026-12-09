@@ -2,8 +2,9 @@ import { profile, socials, writeups } from "../data/profile";
 import { projects } from "../data/projects";
 import { repoGroups, totals, formatMonth, isoDate, contributionKey } from "./contributions";
 import { workIndex, workFull } from "./llms-work";
+import { withBase } from "./paths";
 
-const url = (path: string, site: URL | undefined) => new URL(path, site).href;
+const url = (path: string, site: URL | undefined) => new URL(withBase(path), site).href;
 
 const header = (site: URL | undefined) => [
   `# ${profile.name}`,

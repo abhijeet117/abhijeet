@@ -1,7 +1,7 @@
 import { profile, socials } from "../data/profile";
 import { projects } from "../data/projects";
 import { repoGroups, sortedContributions, contributionId } from "./contributions";
-import { SITE_NAME } from "./site";
+import { SITE_NAME, absolute } from "./site";
 
 type Node = Record<string, unknown>;
 
@@ -11,8 +11,8 @@ export interface SchemaContext {
 }
 
 const ids = (site: URL) => ({
-  person: new URL("/#person", site).href,
-  website: new URL("/#website", site).href,
+  person: absolute("/#person", site),
+  website: absolute("/#website", site),
 });
 
 export const personNode = ({ site, portraitUrl }: SchemaContext): Node => ({
@@ -23,7 +23,7 @@ export const personNode = ({ site, portraitUrl }: SchemaContext): Node => ({
   familyName: profile.familyName,
   jobTitle: profile.jobTitle,
   description: profile.summary,
-  url: new URL("/", site).href,
+  url: absolute("/", site),
   image: new URL(portraitUrl, site).href,
   email: `mailto:${profile.email}`,
   sameAs: socials.map((s) => s.url),
@@ -37,14 +37,14 @@ export const personRefNode = ({ site }: SchemaContext): Node => ({
   "@type": "Person",
   "@id": ids(site).person,
   name: profile.name,
-  url: new URL("/", site).href,
+  url: absolute("/", site),
   sameAs: socials.filter((s) => s.label === "GitHub").map((s) => s.url),
 });
 
 export const websiteNode = ({ site }: SchemaContext): Node => ({
   "@type": "WebSite",
   "@id": ids(site).website,
-  url: new URL("/", site).href,
+  url: absolute("/", site),
   name: SITE_NAME,
   inLanguage: "en",
   publisher: { "@id": ids(site).person },
@@ -68,8 +68,8 @@ export const homeGraph = (ctx: SchemaContext, title: string, modified: string) =
       personNode(ctx),
       {
         "@type": "ProfilePage",
-        "@id": new URL("/#page", site).href,
-        url: new URL("/", site).href,
+        "@id": absolute("/#page", site),
+        url: absolute("/", site),
         name: title,
         isPartOf: { "@id": ids(site).website },
         mainEntity: { "@id": ids(site).person },
@@ -78,7 +78,7 @@ export const homeGraph = (ctx: SchemaContext, title: string, modified: string) =
       },
       {
         "@type": "ItemList",
-        "@id": new URL("/#contributions", site).href,
+        "@id": absolute("/#contributions", site),
         name: "Upstream repositories with merged pull requests",
         numberOfItems: repoGroups.length,
         itemListElement: repoGroups.map((g, i) => ({
@@ -89,7 +89,7 @@ export const homeGraph = (ctx: SchemaContext, title: string, modified: string) =
       },
       {
         "@type": "ItemList",
-        "@id": new URL("/#projects", site).href,
+        "@id": absolute("/#projects", site),
         name: "Projects",
         numberOfItems: projects.length,
         itemListElement: projects.map((p, i) => ({
@@ -128,7 +128,7 @@ export const contributionsGraph = (ctx: SchemaContext, title: string, descriptio
         breadcrumb: {
           "@type": "BreadcrumbList",
           itemListElement: [
-            { "@type": "ListItem", position: 1, name: "Home", item: new URL("/", site).href },
+            { "@type": "ListItem", position: 1, name: "Home", item: absolute("/", site) },
             { "@type": "ListItem", position: 2, name: "Open source contributions", item: pageUrl },
           ],
         },

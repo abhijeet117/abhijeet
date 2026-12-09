@@ -5,13 +5,14 @@
 // With WebGL (reel-gl.ts) the video is the texture of a deforming plane drawn on the canvas;
 // otherwise the video itself is clipped to the same outline (hero.ts).
 // reel.ts downloads it after page load, loops it without a seam and plays it as the gate lifts.
+import { withBase } from "../lib/paths";
 ---
 
 <div class="stage" data-stage aria-hidden="true">
   <canvas class="gl" data-reel-gl></canvas>
   <video class="reel" data-reel muted playsinline preload="none" disablepictureinpicture>
-    <source src="/media/reel-480.mp4" type="video/mp4" media="(max-width: 768px)" />
-    <source src="/media/reel-720.mp4" type="video/mp4" />
+    <source src={withBase("/media/reel-480.mp4")} type="video/mp4" media="(max-width: 768px)" />
+    <source src={withBase("/media/reel-720.mp4")} type="video/mp4" />
   </video>
 </div>
 

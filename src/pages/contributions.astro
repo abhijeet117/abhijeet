@@ -6,6 +6,7 @@ import { profile } from "../data/profile";
 import { repoGroups, totals, formatDate, formatMonth, formatCount, isoDate } from "../lib/contributions";
 import { contributionsGraph } from "../lib/schema";
 import { portraitShare } from "../lib/portrait";
+import { withBase } from "../lib/paths";
 
 const site = Astro.site!;
 const title = `${totals.prs} Merged Open Source PRs | ${profile.name}`;
@@ -24,7 +25,7 @@ const stats = [
   <AppShell active="contributions">
     <nav class="crumbs" aria-label="Breadcrumb">
       <ol>
-        <li><a href="/">Home</a></li>
+        <li><a href={withBase("/")}>Home</a></li>
         <li aria-current="page">Open source contributions</li>
       </ol>
     </nav>
@@ -88,7 +89,7 @@ const stats = [
     </section>
 
     <p class="back">
-      <a href="/#contributions">Back to the contribution ledger on the home page</a>
+      <a href={withBase("/#contributions")}>Back to the contribution ledger on the home page</a>
     </p>
   </AppShell>
 </BaseLayout>

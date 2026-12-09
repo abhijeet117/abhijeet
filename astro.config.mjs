@@ -4,6 +4,8 @@ import { defineConfig, fontProviders } from "astro/config";
 import { LOADING_GATE } from "./src/lib/inline-scripts.mjs";
 
 const site = process.env.SITE_URL ?? "https://abhijeet117.github.io";
+// GitHub Pages serves a project repo from /<repo>/. Set BASE_PATH=/ for a root domain.
+const base = process.env.BASE_PATH ?? "/abhijeet";
 
 const google = fontProviders.google();
 /** @param {string} code */
@@ -11,6 +13,7 @@ const sha256 = (code) => /** @type {`sha256-${string}`} */ (`sha256-${createHash
 
 export default defineConfig({
   site,
+  base,
   trailingSlash: "always",
   build: { format: "directory", inlineStylesheets: "always" },
   compressHTML: true,

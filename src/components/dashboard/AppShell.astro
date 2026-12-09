@@ -4,6 +4,7 @@ import Icon, { type IconName } from "../Icon.astro";
 import Logo from "../Logo.astro";
 import { profile, socials } from "../../data/profile";
 import { portrait } from "../../lib/portrait";
+import { withBase } from "../../lib/paths";
 
 interface Props {
   active: "contributions";
@@ -12,16 +13,16 @@ interface Props {
 const { active } = Astro.props;
 
 const links: { key: string; href: string; label: string; icon: IconName }[] = [
-  { key: "home", href: "/", label: "Home", icon: "home" },
-  { key: "contributions", href: "/contributions/", label: "Contributions", icon: "list" },
-  { key: "projects", href: "/#projects", label: "Projects", icon: "grid" },
+  { key: "home", href: withBase("/"), label: "Home", icon: "home" },
+  { key: "contributions", href: withBase("/contributions/"), label: "Contributions", icon: "list" },
+  { key: "projects", href: withBase("/#projects"), label: "Projects", icon: "grid" },
 ];
 const github = socials.find((s) => s.label === "GitHub")!;
 ---
 
 <div class="app">
   <nav class="rail" aria-label="Site">
-    <a class="rail-logo" href="/" aria-label={`${profile.name}, home`}><Logo /></a>
+    <a class="rail-logo" href={withBase("/")} aria-label={`${profile.name}, home`}><Logo /></a>
     <ul class="rail-links">
       {
         links.map((l) => (
