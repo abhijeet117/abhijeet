@@ -1,0 +1,50 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Loader from "../components/Loader.astro";
+import SoundGate from "../components/SoundGate.astro";
+import SoundToggle from "../components/SoundToggle.astro";
+import Nav from "../components/Nav.astro";
+import Hero from "../components/Hero.astro";
+import Mission from "../components/Mission.astro";
+import Manifesto from "../components/Manifesto.astro";
+import RepoWheel from "../components/RepoWheel.astro";
+import ProofCards from "../components/ProofCards.astro";
+import Timelapse from "../components/Timelapse.astro";
+import Work from "../components/Work.astro";
+import Ledger from "../components/Ledger.astro";
+import Projects from "../components/Projects.astro";
+import Footer from "../components/Footer.astro";
+import PageChrome from "../components/PageChrome.astro";
+import { profile } from "../data/profile";
+import { totals } from "../lib/contributions";
+import { workTotals } from "../data/work";
+import { homeGraph } from "../lib/schema";
+import { portraitShare } from "../lib/portrait";
+import { LOADING_GATE } from "../lib/inline-scripts.mjs";
+
+const site = Astro.site!;
+const title = `${profile.name}: Software Engineer, Open Source Contributor`;
+const description = `Full-stack engineer. ${workTotals.changes} changes shipped to ${workTotals.products} production products and ${totals.prs} merged open source pull requests, including node-redis, TensorFlow and Undici.`;
+const jsonLd = homeGraph({ site, portraitUrl: portraitShare.src }, title, totals.latest.mergedAt);
+---
+
+<BaseLayout title={title} description={description} ogType="profile" jsonLd={jsonLd} bodyClass="home" preloadFonts={["sans", "hero", "wide", "pixel", "hand"]}>
+  <script slot="head" is:inline set:html={LOADING_GATE} />
+  <SoundGate />
+  <Loader />
+  <Nav />
+  <main id="main">
+    <Hero />
+    <Mission />
+    <Manifesto />
+    <RepoWheel />
+    <ProofCards />
+    <Timelapse />
+    <Work />
+    <Projects />
+    <Ledger />
+  </main>
+  <Footer />
+  <SoundToggle />
+  <PageChrome />
+</BaseLayout>

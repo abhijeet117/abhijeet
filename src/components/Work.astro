@@ -1,0 +1,184 @@
+---
+import WorkRow from "./WorkRow.astro";
+import { work, workTotals as t } from "../data/work";
+import { formatMonth } from "../lib/contributions";
+
+const stats = [
+  { label: "Changes shipped", value: t.changes },
+  { label: "Bug fixes", value: t.fixes },
+  { label: "Security", value: t.security },
+  { label: "Performance", value: t.performance },
+  { label: "Accessibility", value: t.accessibility },
+];
+---
+
+<section id="work" class="work" data-work aria-labelledby="work-title">
+  <div class="work-top">
+    <h2 id="work-title" class="work-title"><span data-scramble>Production work</span></h2>
+    <p class="work-info">
+      Open source is the public half. Since {formatMonth(t.since)} I have shipped {t.changes} changes to {t.products} products in
+      production: six at Seahawk Media and Brandy, Stylebase's brand asset manager. Most of it is the unglamorous part: finding
+      the bug, closing the hole, making the slow page fast.
+    </p>
+  </div>
+
+  <dl class="stats">
+    {
+      stats.map((s) => (
+        <div class="stat">
+          <dt>{s.label}</dt>
+          <dd data-count={s.value}>{s.value}</dd>
+        </div>
+      ))
+    }
+  </dl>
+
+  <div class="work-table">
+    <div class="work-head" aria-hidden="true">
+      <span data-scramble>Product</span>
+      <span class="head-rule"></span>
+      <span class="head-count" data-scramble>Shipped</span>
+      <span></span>
+    </div>
+    {work.map((w) => <WorkRow item={w} />)}
+  </div>
+</section>
+
+<style>
+  .work {
+    position: relative;
+    padding: 8rem 4rem;
+  }
+
+  .work-top {
+    margin-bottom: 3rem;
+  }
+
+  .work-title {
+    margin-bottom: 1rem;
+    font-size: 4rem;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.03em;
+  }
+
+  .work-info {
+    max-width: 44rem;
+    font-size: 1.15rem;
+    color: var(--muted);
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: 1.4fr repeat(4, 1fr);
+    margin-bottom: 4rem;
+    border-radius: 1rem;
+    background: var(--accent);
+    overflow: hidden;
+  }
+
+  .stat {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: space-between;
+    gap: 2.5rem;
+    padding: 1.5rem;
+    border-left: 1px solid rgba(0, 0, 0, 0.18);
+  }
+
+  .stat:first-child {
+    border-left: 0;
+    background: var(--ink);
+    color: var(--accent);
+  }
+
+  .stat dt {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .stat dd {
+    font-family: var(--font-display);
+    font-size: 5rem;
+    line-height: 0.85;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .stat:first-child dd {
+    font-size: 7rem;
+  }
+
+  .work-table {
+    --cols: minmax(0, 36vw) minmax(2rem, 1fr) 9rem 7.5rem;
+    --col-gap: 2rem;
+  }
+
+  .work-head {
+    display: grid;
+    grid-template-columns: var(--cols);
+    align-items: center;
+    gap: var(--col-gap);
+    padding-bottom: 0.6rem;
+    font-weight: 700;
+    font-size: 1.5rem;
+  }
+
+  .head-count {
+    text-align: right;
+  }
+
+  @media (max-width: 1100px) {
+    .work {
+      padding: 8rem 2.5rem;
+    }
+    .stats {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .stat:first-child {
+      grid-column: 1 / -1;
+    }
+    .stat:nth-child(even) {
+      border-left: 0;
+    }
+    .stat:nth-child(n + 2) {
+      border-top: 1px solid rgba(0, 0, 0, 0.18);
+    }
+    .work-table {
+      --cols: minmax(0, 1fr) 5rem 7.5rem;
+      --col-gap: 1rem;
+    }
+    .head-rule {
+      display: none;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .work {
+      padding: 6rem 1.25rem;
+    }
+    .work-title {
+      font-size: 10vw;
+    }
+    .stat {
+      gap: 1.5rem;
+      padding: 1.1rem;
+    }
+    .stat dd {
+      font-size: 3rem;
+    }
+    .stat:first-child dd {
+      font-size: 4.5rem;
+    }
+    .work-head {
+      font-size: 1rem;
+    }
+    .work-table {
+      --cols: minmax(0, 1fr) 3.5rem 5.75rem;
+      --col-gap: 0.75rem;
+    }
+  }
+</style>

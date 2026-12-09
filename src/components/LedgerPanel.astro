@@ -1,0 +1,175 @@
+---
+import { writeups } from "../data/profile";
+import { formatDate, formatMonth, formatCount, isoDate, contributionKey } from "../lib/contributions";
+import type { RepoGroup } from "../lib/types";
+
+interface Props {
+  group: RepoGroup;
+}
+
+const { group: g } = Astro.props;
+const notes = g.prs.flatMap((pr) => writeups[contributionKey(pr)] ?? []);
+const merged = g.prs.length === 1 ? formatMonth(g.lastMerged) : `${formatMonth(g.firstMerged)} to ${formatMonth(g.lastMerged)}`;
+---
+
+<div class="panel">
+  <div class="grid">
+    <div>
+      <h3 class="sub">Repository</h3>
+      <dl class="facts">
+        <div><dt>Project</dt><dd>{g.description}</dd></div>
+        <div><dt>Language</dt><dd>{g.language}</dd></div>
+        <div><dt>Merged</dt><dd>{merged}</dd></div>
+        <div><dt>Lines</dt><dd>+{formatCount(g.additions)} / -{formatCount(g.deletions)}</dd></div>
+      </dl>
+      {
+        notes.map((w) => (
+          <p class="writeup">
+            <strong>{w.headline}.</strong> {w.body}
+          </p>
+        ))
+      }
+      <a class="repo" href={`https://github.com/${g.slug}`} rel="noopener">github.com/{g.slug}</a>
+    </div>
+    <div>
+      <h3 class="sub sub--lime">Merged pull requests</h3>
+      <ol class="prs">
+        {
+          g.prs.map((pr) => (
+            <li>
+              <a href={pr.url} rel="noopener">
+                <span class="pr-num">#{pr.number}</span>
+                <span class="pr-title">{pr.title}</span>
+                <time class="pr-date" datetime={isoDate(pr.mergedAt)}>
+                  {formatDate(pr.mergedAt)}
+                </time>
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </div>
+</div>
+
+<style>
+  .panel {
+    --focus: var(--accent);
+    margin-bottom: 1.5rem;
+    border-radius: 1rem;
+    background: rgba(0, 0, 0, 0.86);
+    color: var(--white);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+    gap: 3rem;
+    padding: 2rem;
+  }
+
+  .sub {
+    margin-bottom: 1.5rem;
+    font-size: 1.3rem;
+    font-weight: 500;
+    text-decoration: underline 2px var(--white);
+    text-underline-offset: 0.6em;
+  }
+
+  .sub--lime {
+    text-decoration-color: var(--accent);
+  }
+
+  .facts {
+    display: grid;
+    gap: 0.6rem;
+    margin-bottom: 1.2rem;
+    font-size: 1rem;
+  }
+
+  .facts div {
+    display: grid;
+    grid-template-columns: 6.5rem 1fr;
+    gap: 1rem;
+  }
+
+  .facts dt {
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    color: var(--muted-dark);
+  }
+
+  .writeup {
+    margin-bottom: 1.2rem;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    color: #e6e6e6;
+  }
+
+  .repo {
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+    color: var(--accent);
+  }
+
+  .prs {
+    display: grid;
+    gap: 0.2rem;
+  }
+
+  .prs a {
+    display: grid;
+    grid-template-columns: 5.2rem 1fr auto;
+    gap: 1rem;
+    align-items: baseline;
+    padding: 0.55rem 0.6rem;
+    margin: 0 -0.6rem;
+    border-radius: 0.4rem;
+    font-size: 1rem;
+    text-decoration: none;
+    transition: background-color 0.2s ease;
+  }
+
+  @media (hover: hover) {
+    .prs a:hover {
+      background: rgba(255, 255, 255, 0.08);
+    }
+    .prs a:hover .pr-title {
+      text-decoration: underline;
+    }
+  }
+
+  .pr-num {
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    color: var(--accent);
+  }
+
+  .pr-title {
+    overflow-wrap: anywhere;
+  }
+
+  .pr-date {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--muted-dark);
+    white-space: nowrap;
+  }
+
+  @media (max-width: 1100px) {
+    .grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .grid {
+      padding: 1.25rem;
+      gap: 2rem;
+    }
+    .prs a {
+      grid-template-columns: 1fr;
+      gap: 0.15rem;
+    }
+  }
+</style>

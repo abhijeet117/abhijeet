@@ -1,0 +1,110 @@
+---
+import { repoGroups, totals } from "../../lib/contributions";
+---
+
+<form class="filters is-pending" role="search" aria-label="Filter pull requests" data-filters>
+  <div class="field field-search">
+    <label for="pr-q" class="sr-only">Search pull requests</label>
+    <svg class="field-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.35-4.35"></path>
+    </svg>
+    <input id="pr-q" name="q" type="search" placeholder="Search titles, numbers, repos..." autocomplete="off" />
+  </div>
+  <div class="field">
+    <label for="pr-repo" class="field-label">Repository</label>
+    <select id="pr-repo" name="repo">
+      <option value="">All repositories ({totals.prs})</option>
+      {repoGroups.map((g) => <option value={g.slug}>{g.slug} ({g.prs.length})</option>)}
+    </select>
+  </div>
+  <div class="field">
+    <label for="pr-sort" class="field-label">Sort</label>
+    <select id="pr-sort" name="sort">
+      <option value="new">Newest merged</option>
+      <option value="old">Oldest merged</option>
+      <option value="size">Most lines changed</option>
+    </select>
+  </div>
+  <button type="reset" class="reset">Clear</button>
+</form>
+
+<style>
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0.6rem;
+    margin-top: 1.25rem;
+  }
+
+  /* Space is reserved so revealing the form (once its script runs) does not shift the table. */
+  .filters.is-pending {
+    visibility: hidden;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .field-search {
+    position: relative;
+    flex: 1 1 18rem;
+  }
+
+  .field-label {
+    font-size: 0.75rem;
+    color: var(--muted-2);
+  }
+
+  .field-icon {
+    position: absolute;
+    left: 0.8rem;
+    bottom: 0.85rem;
+    color: var(--muted-2);
+  }
+
+  .filters input,
+  .filters select {
+    height: 2.75rem;
+    padding: 0 0.9rem;
+    border: 1px solid #2a2f36;
+    border-radius: 0.5rem;
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    font-size: 0.95rem;
+  }
+
+  .filters input {
+    width: 100%;
+    padding-left: 2.4rem;
+  }
+
+  .filters select {
+    min-width: 12rem;
+    background: #1f2328;
+    cursor: pointer;
+  }
+
+  .filters input:focus-visible,
+  .filters select:focus-visible {
+    outline: 2px solid var(--lime);
+    outline-offset: 1px;
+  }
+
+  .reset {
+    height: 2.75rem;
+    padding: 0 1.1rem;
+    border: 1px solid #2a2f36;
+    border-radius: 0.5rem;
+    color: var(--text);
+    transition: background-color 0.2s ease;
+  }
+
+  .reset:hover {
+    background: #1f2328;
+  }
+
+</style>

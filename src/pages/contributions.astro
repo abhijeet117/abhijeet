@@ -1,0 +1,253 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import AppShell from "../components/dashboard/AppShell.astro";
+import PrTable from "../components/dashboard/PrTable.astro";
+import { profile } from "../data/profile";
+import { repoGroups, totals, formatDate, formatMonth, formatCount, isoDate } from "../lib/contributions";
+import { contributionsGraph } from "../lib/schema";
+import { portraitShare } from "../lib/portrait";
+
+const site = Astro.site!;
+const title = `${totals.prs} Merged Open Source PRs | ${profile.name}`;
+const description = `All ${totals.prs} merged pull requests by ${profile.name} (${profile.username}) to ${totals.repos} projects including node-redis, TensorFlow, Undici and Meriyah. Searchable by repository.`;
+const jsonLd = contributionsGraph({ site, portraitUrl: portraitShare.src }, title, description, Astro.url.pathname);
+
+const stats = [
+  { label: "Merged pull requests", value: String(totals.prs) },
+  { label: "Upstream repositories", value: String(totals.repos) },
+  { label: "Lines added / removed", value: `+${formatCount(totals.additions)} / -${formatCount(totals.deletions)}` },
+  { label: "Most recent merge", value: formatDate(totals.latest.mergedAt), datetime: isoDate(totals.latest.mergedAt) },
+];
+---
+
+<BaseLayout title={title} description={description} jsonLd={jsonLd} bodyClass="dash" themeColor="#0b0d0e" preloadFonts={["sans", "mono"]}>
+  <AppShell active="contributions">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/">Home</a></li>
+        <li aria-current="page">Open source contributions</li>
+      </ol>
+    </nav>
+
+    <h1 class="title">Open source contributions</h1>
+    <p class="lede">
+      {profile.name} has {totals.prs} merged pull requests across {totals.repos} upstream projects, between {formatMonth(totals.earliest.mergedAt)} and {formatMonth(totals.latest.mergedAt)}. Each title links to the pull request on GitHub; every entry was checked against the GitHub API.
+    </p>
+
+    <dl class="stats">
+      {
+        stats.map((s) => (
+          <div class="stat">
+            <dt>{s.label}</dt>
+            <dd>{s.datetime ? <time datetime={s.datetime}>{s.value}</time> : s.value}</dd>
+          </div>
+        ))
+      }
+    </dl>
+
+    <section aria-labelledby="all-title" class="block">
+      <h2 id="all-title" class="block-title">All pull requests</h2>
+      <PrTable />
+    </section>
+
+    <section aria-labelledby="repos-title" class="block deferred">
+      <h2 id="repos-title" class="block-title">By repository</h2>
+      <div class="repo-wrap">
+        <table class="repos">
+          <thead>
+            <tr>
+              <th scope="col">Repository</th>
+              <th scope="col">Language</th>
+              <th scope="col">Merged PRs</th>
+              <th scope="col">First merged</th>
+              <th scope="col">Last merged</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              repoGroups.map((g) => (
+                <tr>
+                  <th scope="row">
+                    <a href={`?repo=${encodeURIComponent(g.slug)}#all-title`}>{g.slug}</a>
+                    <span class="repo-desc">{g.description}</span>
+                  </th>
+                  <td>{g.language}</td>
+                  <td class="num">{g.prs.length}</td>
+                  <td>
+                    <time datetime={isoDate(g.firstMerged)}>{formatDate(g.firstMerged)}</time>
+                  </td>
+                  <td>
+                    <time datetime={isoDate(g.lastMerged)}>{formatDate(g.lastMerged)}</time>
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <p class="back">
+      <a href="/#contributions">Back to the contribution ledger on the home page</a>
+    </p>
+  </AppShell>
+</BaseLayout>
+
+<style>
+  :global(body.dash) {
+    --bg: #0b0d0e;
+    --surface: #111315;
+    --text: #e5e7eb;
+    --muted-2: #9ca3af;
+    --lime: #b4da00;
+    color-scheme: dark;
+    background: var(--bg);
+  }
+
+  :global(body.dash)::before {
+    display: none;
+  }
+
+  .crumbs ol {
+    display: flex;
+    gap: 0.5rem;
+    font-size: 0.85rem;
+    color: var(--muted-2);
+  }
+
+  .crumbs li + li::before {
+    content: "/";
+    margin-right: 0.5rem;
+  }
+
+  .crumbs a {
+    color: var(--muted-2);
+  }
+
+  .title {
+    margin-top: 1.25rem;
+    font-size: clamp(1.9rem, 4vw, 2.6rem);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: #fff;
+  }
+
+  .lede {
+    max-width: 48rem;
+    margin-top: 0.6rem;
+    color: var(--muted-2);
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+    margin-top: 1.75rem;
+  }
+
+  .stat {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    padding: 1.25rem;
+    border: 1px solid #181818;
+    border-radius: 0.75rem;
+    background: var(--surface);
+  }
+
+  .stat dt {
+    font-size: 0.875rem;
+    color: var(--muted-2);
+  }
+
+  .stat dd {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: #fff;
+  }
+
+  .block {
+    margin-top: 2.5rem;
+  }
+
+  .block-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #fff;
+  }
+
+  .repo-wrap {
+    margin-top: 1rem;
+    padding: 0.5rem 1.25rem;
+    border-radius: 0.75rem;
+    background: var(--surface);
+    overflow-x: auto;
+  }
+
+  .repos {
+    width: 100%;
+    min-width: 40rem;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 0.92rem;
+  }
+
+  .repos thead th {
+    padding: 0.9rem 1rem;
+    border-bottom: 1px solid #1f2937;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted-2);
+  }
+
+  .repos tbody tr + tr {
+    border-top: 1px solid #1f2937;
+  }
+
+  .repos td,
+  .repos tbody th {
+    padding: 0.85rem 1rem;
+    vertical-align: top;
+    color: #d1d5db;
+  }
+
+  .repos tbody th a {
+    font-family: var(--font-mono);
+    font-weight: 600;
+    color: #fff;
+  }
+
+  .repo-desc {
+    display: block;
+    margin-top: 0.2rem;
+    font-weight: 400;
+    color: var(--muted-2);
+  }
+
+  .repos .num {
+    font-family: var(--font-mono);
+    color: var(--lime);
+  }
+
+  .repos time {
+    white-space: nowrap;
+  }
+
+  .back {
+    margin-top: 2.5rem;
+  }
+
+  .back a {
+    color: var(--lime);
+  }
+
+  @media (max-width: 900px) {
+    .stats {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

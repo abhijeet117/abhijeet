@@ -1,0 +1,88 @@
+---
+// Sound gate: it waits under the intro loader and is uncovered when the loader
+// slides away. It shows only while the page is loading (html.loading), so without script it
+// never blocks the page; once chosen it stays visible just long enough to slide up.
+---
+
+<div class="sound-gate" data-sound-gate role="dialog" aria-modal="true" aria-labelledby="sound-gate-title">
+  <h2 id="sound-gate-title" class="sr-only">Background music</h2>
+  <div class="options">
+    <button type="button" class="option" data-sound-with data-cursor-mini>Enter with music</button>
+    <button type="button" class="option" data-sound-without data-cursor-mini>Enter without music</button>
+  </div>
+</div>
+
+<style>
+  .sound-gate {
+    position: fixed;
+    inset: 0;
+    z-index: 140;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    /* Opaque on purpose: a frosted blur over the loader cost a large first paint (Lighthouse)
+       and looked the same, since the loader is paused behind it. */
+    background-color: #dbdada;
+    background-image: radial-gradient(#000 1px, transparent 1px), radial-gradient(#000 1px, transparent 1px);
+    background-size: 70px 70px;
+    background-position:
+      0 0,
+      35px 35px;
+  }
+
+  :global(html.loading) .sound-gate,
+  .sound-gate.chosen {
+    display: flex;
+  }
+
+  .sound-gate.chosen {
+    transform: translateY(-100svh);
+    transition: transform 0.8s var(--ease-nav);
+  }
+
+  .options {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3rem;
+  }
+
+  .option {
+    --focus: var(--ink);
+    padding: 0.2rem 1.5rem;
+    border: 0.3rem solid var(--ink);
+    background:
+      radial-gradient(circle, rgba(0, 0, 0, 0.18) 2px, transparent 2.5px) 0 0 / 13px 13px,
+      #dbdada;
+    box-shadow: -0.7rem 0.6rem 0 var(--ink);
+    color: var(--ink);
+    font-family: var(--font-hand);
+    font-size: 2.6rem;
+    cursor: pointer;
+    transition:
+      transform 0.4s var(--ease-bounce),
+      box-shadow 0.4s var(--ease-bounce);
+  }
+
+  @media (hover: hover) {
+    .option:hover {
+      box-shadow: -0.9rem 0.8rem 0 var(--ink);
+      transform: translate(0.2rem, -0.2rem);
+    }
+  }
+
+  .option:active {
+    box-shadow: -0.5rem 0.4rem 0 var(--ink);
+    transform: translate(-0.2rem, 0.2rem);
+  }
+
+  @media (max-width: 768px) {
+    .options {
+      flex-direction: column;
+      gap: 2.2rem;
+    }
+    .option {
+      font-size: 2rem;
+    }
+  }
+</style>
