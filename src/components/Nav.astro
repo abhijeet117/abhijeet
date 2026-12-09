@@ -1,0 +1,298 @@
+---
+import Logo from "./Logo.astro";
+import { profile } from "../data/profile";
+
+const links = [
+  { href: "#top", label: "Home" },
+  { href: "#about", label: "About" },
+  { href: "#process", label: "Process" },
+  { href: "#repos", label: "Repos" },
+  { href: "#proof", label: "Proof" },
+  { href: "#work", label: "Work" },
+  { href: "#contributions", label: "Ledger" },
+  { href: "#projects", label: "Projects" },
+  { href: "#contact", label: "Contact" },
+];
+---
+
+<header class="nav">
+  <a class="nav-logo" href="/" aria-label={`${profile.name}, home`} data-cursor-mini>
+    <Logo />
+  </a>
+  <a class="btn nav-cta" href={`mailto:${profile.email}`} data-cursor-mini><span>Say hello</span></a>
+  <details class="nav-menu" data-menu>
+    <summary class="nav-toggle" data-cursor-mini>
+      <span class="sr-only">Sections</span>
+      <span class="nav-lines" aria-hidden="true"><span></span><span></span><span></span></span>
+    </summary>
+    <nav class="nav-sheet" aria-label="Sections">
+      <ul class="nav-links">
+        {
+          links.map((l) => (
+            <li>
+              <a class="nav-link" href={l.href} data-cursor-mini>
+                <span>{l.label}</span>
+              </a>
+            </li>
+          ))
+        }
+        <li>
+          <a class="nav-link" href="/contributions/" data-cursor-mini><span>All PRs</span></a>
+        </li>
+      </ul>
+    </nav>
+  </details>
+</header>
+
+<style>
+  .nav {
+    --top: calc(var(--pad) - 0.25rem);
+  }
+
+  .nav-logo {
+    position: fixed;
+    top: var(--top);
+    left: var(--pad);
+    z-index: 98;
+    display: block;
+    border-radius: 50%;
+    transition: top 0.6s var(--ease-nav) 0.2s, left 0.6s var(--ease-nav) 0.2s;
+  }
+
+  .nav-cta {
+    position: fixed;
+    top: var(--top);
+    right: calc(var(--pad) + 4rem);
+    z-index: 98;
+    transition:
+      transform 0.6s var(--ease-nav) 0.2s,
+      opacity 0.6s var(--ease-nav) 0.2s,
+      top 0.6s var(--ease-nav) 0.2s,
+      right 0.6s var(--ease-nav) 0.2s;
+  }
+
+  .nav:has(.nav-menu[open]) .nav-cta {
+    transform: scale(0) translateX(100%);
+    opacity: 0;
+  }
+
+  .nav-menu {
+    position: fixed;
+    top: var(--top);
+    right: var(--pad);
+    z-index: 101;
+    transition: top 0.6s var(--ease-nav) 0.2s, right 0.6s var(--ease-nav) 0.2s;
+  }
+
+  .nav-toggle {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border: 0.1rem solid var(--ink);
+    border-radius: 50%;
+    background: var(--accent);
+    cursor: pointer;
+    list-style: none;
+    overflow: hidden;
+  }
+
+  .nav-toggle::-webkit-details-marker {
+    display: none;
+  }
+
+  .nav-lines {
+    position: relative;
+    width: 1.25rem;
+    height: 0.9rem;
+  }
+
+  .nav-lines span {
+    position: absolute;
+    right: 0;
+    height: 0.16rem;
+    border-radius: 1rem;
+    background: var(--ink);
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1), width 0.6s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s;
+  }
+
+  .nav-lines span:nth-child(1) {
+    top: 0;
+    width: 100%;
+  }
+  .nav-lines span:nth-child(2) {
+    top: calc(50% - 0.08rem);
+    width: 80%;
+  }
+  .nav-lines span:nth-child(3) {
+    bottom: 0;
+    width: 55%;
+  }
+
+  .nav-menu[open] .nav-lines span:nth-child(1) {
+    width: 100%;
+    transform: translateY(0.37rem) rotate(-45deg);
+  }
+  .nav-menu[open] .nav-lines span:nth-child(2) {
+    opacity: 0;
+  }
+  .nav-menu[open] .nav-lines span:nth-child(3) {
+    width: 100%;
+    transform: translateY(-0.37rem) rotate(45deg);
+  }
+
+  /* Desktop: links live in a pill that grows out of the toggle. */
+  .nav-sheet {
+    position: absolute;
+    top: 0;
+    right: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    height: 3rem;
+    padding: 0 4.5rem 0 2rem;
+    border: 0.1rem solid var(--ink);
+    border-radius: 3rem;
+    background: var(--accent);
+    clip-path: inset(0 0 0 calc(100% - 3rem) round 3rem);
+    animation: pill-open 0.6s var(--ease-nav) 0.1s both;
+  }
+
+  @keyframes pill-open {
+    from {
+      clip-path: inset(0 0 0 calc(100% - 3rem) round 3rem);
+    }
+    to {
+      clip-path: inset(0 0 0 0 round 3rem);
+    }
+  }
+
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 1.1rem;
+  }
+
+  .nav-link {
+    display: inline-block;
+    padding: 0.5rem 0.1rem;
+    font-family: var(--font-wide);
+    font-size: 0.72rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .nav-link span {
+    display: inline-block;
+    transform: scaleY(1.3);
+    transition: transform 0.4s var(--ease-bounce);
+  }
+
+  @media (hover: hover) {
+    .nav-link:hover span {
+      transform: scale(1.05, 1.4);
+    }
+  }
+
+  /* Narrower screens (below 1300px): a full-screen lime sheet. */
+  @media (max-width: 1300px) {
+    .nav-sheet {
+      position: fixed;
+      inset: 0;
+      height: auto;
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      justify-content: center;
+      animation-name: sheet-open;
+    }
+
+    @keyframes sheet-open {
+      from {
+        clip-path: circle(1.5rem at calc(100% - var(--pad) - 1.5rem) calc(var(--pad) + 1.25rem));
+      }
+      to {
+        clip-path: circle(150% at calc(100% - var(--pad) - 1.5rem) calc(var(--pad) + 1.25rem));
+      }
+    }
+
+    .nav-links {
+      flex-direction: column;
+      gap: clamp(1rem, 3.2svh, 2rem);
+    }
+
+    .nav-link {
+      font-size: clamp(1.25rem, 5svh, 2.5rem);
+      letter-spacing: 0.2em;
+      color: transparent;
+      -webkit-text-stroke: 1.5px var(--ink);
+    }
+
+    .nav-link span {
+      transform: scale(1.3, 1.6);
+    }
+
+    @media (hover: hover) {
+      .nav-link:hover span {
+        transform: scale(1.4, 1.6);
+      }
+      .nav-link:hover {
+        color: var(--ink);
+      }
+    }
+  }
+
+  @media (max-width: 768px) {
+    .nav-link {
+      color: var(--ink);
+      -webkit-text-stroke: 0;
+      font-size: 1.15rem;
+    }
+    .nav-cta {
+      right: calc(var(--pad) + 3.75rem);
+    }
+  }
+
+  /* Framed state (body.clipped): the nav steps inside the black frame. */
+  :global(body.clipped) .nav {
+    --top: calc(var(--pad) + 0.75rem);
+  }
+  :global(body.clipped) .nav-logo,
+  :global(body.clipped) .nav-menu,
+  :global(body.clipped) .nav-cta {
+    --pad: 3.5rem;
+  }
+
+  /* Footer state (body.footer): tighter padding, nudged down. */
+  :global(body.footer) .nav {
+    --top: calc(1.5rem + 1rem);
+  }
+  :global(body.footer) .nav-logo,
+  :global(body.footer) .nav-menu,
+  :global(body.footer) .nav-cta {
+    --pad: 1.5rem;
+  }
+</style>
+
+<script>
+  const menu = document.querySelector<HTMLDetailsElement>("[data-menu]");
+  if (menu) {
+    const close = () => (menu.open = false);
+    menu.addEventListener("click", (e) => {
+      if ((e.target as HTMLElement).closest(".nav-link")) close();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && menu.open) {
+        close();
+        menu.querySelector("summary")?.focus();
+      }
+    });
+    document.addEventListener("pointerdown", (e) => {
+      if (menu.open && !menu.contains(e.target as Node)) close();
+    });
+  }
+</script>

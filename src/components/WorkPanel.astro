@@ -1,0 +1,175 @@
+---
+import { formatMonth } from "../lib/contributions";
+import type { WorkCategory, WorkItem } from "../lib/types";
+
+interface Props {
+  item: WorkItem;
+}
+
+const { item: w } = Astro.props;
+const labels: Record<WorkCategory, string> = {
+  fixes: "Bug fixes",
+  features: "Features",
+  security: "Security",
+  performance: "Performance",
+  accessibility: "Accessibility",
+  seo: "SEO",
+  tests: "Tests",
+};
+const cats = (Object.entries(w.categories) as [WorkCategory, number][]).sort((a, b) => b[1] - a[1]);
+const period = `${formatMonth(w.from)} to ${formatMonth(w.to)}`;
+const host = w.url ? new URL(w.url).host : null;
+---
+
+<div class="panel">
+  <div class="grid">
+    <div>
+      <h3 class="sub">Product</h3>
+      <p class="what">{w.what}</p>
+      <dl class="facts">
+        <div><dt>Shipped</dt><dd>{period}</dd></div>
+        <div><dt>Volume</dt><dd>{w.count} {w.unit}</dd></div>
+        <div><dt>Stack</dt><dd>{w.stack.join(", ")}</dd></div>
+      </dl>
+      <dl class="cats">
+        {
+          cats.map(([k, n]) => (
+            <div style={`--w:${Math.round((n / w.count) * 100)}%`}>
+              <dt>{labels[k]}</dt>
+              <dd>{n}</dd>
+              <span class="bar" aria-hidden="true" />
+            </div>
+          ))
+        }
+      </dl>
+      {
+        w.url && host ? (
+          <a class="site" href={w.url} rel="noopener">{host}</a>
+        ) : (
+          <p class="private">Internal product. Private codebase.</p>
+        )
+      }
+    </div>
+    <div>
+      <h3 class="sub sub--lime">Impact</h3>
+      <ul class="highlights">
+        {w.highlights.map((h) => <li>{h}</li>)}
+      </ul>
+    </div>
+  </div>
+</div>
+
+<style>
+  .panel {
+    --focus: var(--accent);
+    margin-bottom: 1.5rem;
+    padding: 2.5rem;
+    border-radius: 1rem;
+    background: rgba(0, 0, 0, 0.86);
+    color: var(--white);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+    gap: 3rem;
+  }
+
+  .sub {
+    margin-bottom: 1.2rem;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted-dark);
+  }
+
+  .sub--lime {
+    color: var(--accent);
+  }
+
+  .what {
+    margin-bottom: 1.5rem;
+    font-size: 1.15rem;
+    line-height: 1.45;
+  }
+
+  .facts,
+  .cats {
+    display: grid;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+    font-size: 0.95rem;
+  }
+
+  .facts div {
+    display: grid;
+    grid-template-columns: 6rem 1fr;
+    gap: 1rem;
+  }
+
+  .facts dt,
+  .cats dt {
+    color: var(--muted-dark);
+  }
+
+  .cats div {
+    display: grid;
+    grid-template-columns: 7rem 3rem 1fr;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .cats dd {
+    font-family: var(--font-mono);
+    text-align: right;
+  }
+
+  .bar {
+    height: 0.4rem;
+    border-radius: 1rem;
+    background: linear-gradient(var(--accent), var(--accent)) no-repeat 0 0 / var(--w) 100%, rgba(255, 255, 255, 0.12);
+  }
+
+  .site {
+    font-family: var(--font-mono);
+    color: var(--white);
+    text-decoration-color: var(--accent);
+    text-underline-offset: 0.3em;
+  }
+
+  .private {
+    font-size: 0.9rem;
+    color: var(--muted-dark);
+  }
+
+  .highlights {
+    display: grid;
+    gap: 1rem;
+    padding-left: 1.2rem;
+    font-size: 1.05rem;
+    line-height: 1.5;
+  }
+
+  .highlights li::marker {
+    color: var(--accent);
+  }
+
+  @media (max-width: 1100px) {
+    .grid {
+      grid-template-columns: 1fr;
+      gap: 2rem;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .panel {
+      padding: 1.5rem;
+    }
+    .cats div {
+      grid-template-columns: 6.5rem 2.5rem 1fr;
+      gap: 0.6rem;
+    }
+  }
+</style>

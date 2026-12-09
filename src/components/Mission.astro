@@ -1,0 +1,94 @@
+---
+import { profile } from "../data/profile";
+---
+
+<section id="about" class="mission" data-mission aria-labelledby="about-title">
+  <div class="sticky">
+    <h2 id="about-title" class="sr-only">About</h2>
+    <!-- The sentence is drawn as holes in a paper overlay; this paragraph is its text for assistive tech. -->
+    <p class="sr-only">{profile.summary}</p>
+    <svg class="cutout" data-cutout aria-hidden="true" focusable="false" preserveAspectRatio="none">
+      <defs>
+        <mask id="mission-mask" data-cutout-mask maskUnits="userSpaceOnUse" x="0" y="0">
+          <rect data-cutout-bg fill="#fff"></rect>
+          <text data-cutout-text fill="#000" text-anchor="middle" data-text={profile.summary}></text>
+        </mask>
+      </defs>
+      <g mask="url(#mission-mask)">
+        <rect data-cutout-paper fill="#dedede"></rect>
+      </g>
+    </svg>
+    <!-- Grain sits outside the zoomed SVG so it keeps its size while the text grows. -->
+    <div class="grain" aria-hidden="true"></div>
+    <p class="keep-scrolling" data-keep-scrolling aria-hidden="true">
+      (Keep scrolling
+      <svg width="17" height="17" viewBox="0 0 17 17" fill="none"><path d="M8.5 1v14m0 0L2 8.5M8.5 15 15 8.5" stroke="currentColor" stroke-width="2"></path></svg>)
+    </p>
+  </div>
+</section>
+
+<style>
+  .mission {
+    position: relative;
+    z-index: 3;
+    height: 450svh;
+  }
+
+  .sticky {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .cutout {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+  }
+
+  .grain {
+    position: absolute;
+    inset: 0;
+    background: var(--grain);
+    pointer-events: none;
+  }
+
+  .cutout text {
+    font-family: var(--font-sans);
+    font-weight: 500;
+    letter-spacing: -0.03em;
+  }
+
+  .keep-scrolling {
+    position: absolute;
+    top: max(calc(50% + 9rem), calc((50vw + 50vh) / 2 + 2rem));
+    left: 50%;
+    display: flex;
+    align-items: center;
+    gap: 0.2rem;
+    width: max-content;
+    translate: -50% 0;
+    font-size: 1.3rem;
+    font-weight: 600;
+    opacity: 0.3;
+  }
+
+  .keep-scrolling svg {
+    margin-bottom: -0.15rem;
+    animation: bounce 1.5s ease-in-out infinite;
+  }
+
+  @keyframes bounce {
+    0%,
+    100% {
+      transform: translateY(-5px);
+    }
+    50% {
+      transform: translateY(5px);
+    }
+  }
+</style>

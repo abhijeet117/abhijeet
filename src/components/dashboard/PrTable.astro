@@ -1,0 +1,225 @@
+---
+import PrFilters from "./PrFilters.astro";
+import { profile } from "../../data/profile";
+import { repoGroups, sortedContributions, totals, contributionId, formatDate, formatCount, isoDate } from "../../lib/contributions";
+
+const repoName = (slug: string) => repoGroups.find((g) => g.slug === slug)?.name ?? slug;
+---
+
+
+<PrFilters />
+
+<p class="count" role="status" data-count>Showing {totals.prs} of {totals.prs} pull requests</p>
+
+<div class="table-wrap">
+  <table class="prs">
+    <caption class="sr-only">All {totals.prs} merged pull requests by {profile.name}, newest first</caption>
+    <thead>
+      <tr>
+        <th scope="col">Pull request</th>
+        <th scope="col">Repository</th>
+        <th scope="col">Merged</th>
+        <th scope="col">Changes</th>
+        <th scope="col">Status</th>
+      </tr>
+    </thead>
+    <tbody data-rows>
+      {
+        sortedContributions.map((c) => (
+          <tr
+            id={contributionId(c)}
+            data-repo={c.repo}
+            data-merged={c.mergedAt}
+            data-size={c.additions + c.deletions}
+            data-text={`${c.title} ${c.repo} #${c.number}`.toLowerCase()}
+          >
+            <th scope="row" class="cell-title">
+              <a href={c.url} rel="noopener">
+                {c.title}
+              </a>
+              <span class="pr-number">#{c.number}</span>
+            </th>
+            <td class="cell-repo" data-label="Repository">
+              <span class="repo-name">{repoName(c.repo)}</span>
+              <span class="repo-slug">{c.repo}</span>
+            </td>
+            <td data-label="Merged">
+              <time datetime={isoDate(c.mergedAt)}>{formatDate(c.mergedAt)}</time>
+            </td>
+            <td data-label="Changes" class="cell-diff">
+              <span class="add">+{formatCount(c.additions)}</span> <span class="del">-{formatCount(c.deletions)}</span>
+            </td>
+            <td data-label="Status">
+              <span class="pill">Merged</span>
+            </td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+  <p class="empty" data-empty hidden>No pull requests match these filters.</p>
+</div>
+
+<style>
+  .count {
+    margin: 1.25rem 0 0.75rem;
+    font-size: 0.9rem;
+    color: var(--muted-2);
+  }
+
+  .table-wrap {
+    padding: 0.5rem 1.25rem;
+    border-radius: 0.75rem;
+    background: var(--surface);
+  }
+
+  .prs {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+  }
+
+  .prs thead th {
+    padding: 0.9rem 1rem;
+    border-bottom: 1px solid #1f2937;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted-2);
+  }
+
+  .prs tbody tr {
+    border-bottom: 1px solid #1f2937;
+    transition: background-color 0.15s ease;
+  }
+
+  .prs tbody tr:last-child {
+    border-bottom: 0;
+  }
+
+  .prs tbody tr:hover,
+  .prs tbody tr:target {
+    background: #1a1d1f;
+  }
+
+  .prs tbody tr[hidden] {
+    display: none;
+  }
+
+  .prs td,
+  .prs tbody th {
+    padding: 0.85rem 1rem;
+    vertical-align: top;
+    font-size: 0.92rem;
+    color: #d1d5db;
+  }
+
+  .cell-title {
+    font-weight: 500;
+  }
+
+  .cell-title a {
+    color: #fff;
+    text-decoration: none;
+  }
+
+  .cell-title a:hover {
+    text-decoration: underline;
+  }
+
+  .pr-number,
+  .repo-slug {
+    display: block;
+    margin-top: 0.2rem;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 400;
+    color: var(--muted-2);
+  }
+
+  .repo-name {
+    color: #fff;
+  }
+
+  .prs time {
+    white-space: nowrap;
+  }
+
+  .cell-diff {
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    white-space: nowrap;
+  }
+
+  .add {
+    color: #7ee787;
+  }
+  .del {
+    color: #ff9b94;
+  }
+
+  .pill {
+    display: inline-block;
+    padding: 0.15rem 0.65rem;
+    border-radius: 2rem;
+    background: var(--lime);
+    color: #000;
+    font-size: 0.82rem;
+    font-weight: 600;
+  }
+
+  .empty {
+    padding: 2rem 1rem;
+    text-align: center;
+    color: var(--muted-2);
+  }
+
+  @media (max-width: 900px) {
+    .table-wrap {
+      padding: 0;
+      background: none;
+    }
+    .prs thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    .prs,
+    .prs tbody,
+    .prs tr,
+    .prs td,
+    .prs tbody th {
+      display: block;
+    }
+    .prs tbody tr {
+      content-visibility: auto;
+      contain-intrinsic-size: auto 9rem;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 0.4rem 1rem;
+      margin-bottom: 0.75rem;
+      padding: 1rem;
+      border: 1px solid #1f2937;
+      border-radius: 0.75rem;
+      background: var(--surface);
+    }
+    .prs tbody tr:last-child {
+      border-bottom: 1px solid #1f2937;
+    }
+    .prs td,
+    .prs tbody th {
+      padding: 0;
+    }
+    .cell-title,
+    .cell-repo {
+      grid-column: 1 / -1;
+    }
+  }
+</style>
+
+<script>
+  import "../../scripts/pr-filters";
+</script>

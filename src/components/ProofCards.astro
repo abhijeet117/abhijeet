@@ -1,0 +1,146 @@
+---
+import { writeups } from "../data/profile";
+import ProofCard from "./ProofCard.astro";
+import { contributions } from "../data/contributions";
+import { repoGroup, formatMonth, formatCount, repoAnchor } from "../lib/contributions";
+import type { ProofCardData } from "../lib/types";
+
+const prCard = (key: string): ProofCardData => {
+  const [repo, num] = key.split("#") as [string, string];
+  const pr = contributions.find((c) => c.repo === repo && c.number === Number(num));
+  const w = writeups[key];
+  if (!pr || !w) throw new Error(`Missing data for ${key}`);
+  return {
+    kicker: `${repo} #${pr.number}`,
+    title: w.headline,
+    body: w.body,
+    facts: [w.language, `+${formatCount(pr.additions)} / -${formatCount(pr.deletions)}`],
+    href: pr.url,
+    linkLabel: `View PR: ${repo} #${pr.number}`,
+    date: pr.mergedAt,
+  };
+};
+
+const repoCard = (slug: string): ProofCardData => {
+  const g = repoGroup(slug);
+  return {
+    kicker: g.slug,
+    title: `${g.prs.length} merged pull requests`,
+    facts: [`${formatMonth(g.firstMerged)} to ${formatMonth(g.lastMerged)}`, `+${formatCount(g.additions)} / -${formatCount(g.deletions)}`],
+    href: `#${repoAnchor(g.slug)}`,
+    linkLabel: `See list: all ${g.prs.length} ${g.name} pull requests`,
+    date: g.lastMerged,
+  };
+};
+
+const cards: ProofCardData[] = [
+  prCard("openclaw/openclaw#3304"),
+  prCard("zeroclaw-labs/zeroclaw#5790"),
+  repoCard("redis/node-redis"),
+  repoCard("tensorflow/tensorflow"),
+];
+---
+
+<section id="proof" class="cards" data-cards aria-labelledby="proof-title">
+  <h2 id="proof-title" class="title">
+    <span>Proof</span>
+    <span>of work</span>
+  </h2>
+  <div class="cards-wrapper">
+    <ol class="card-stack" data-card-stack>
+      {cards.map((c, i) => <ProofCard card={c} index={i} />)}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .cards {
+    --focus: var(--ink);
+    position: relative;
+    z-index: 4;
+    height: 680svh;
+    margin-top: -100svh;
+    background: var(--accent);
+  }
+
+  .title {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    width: fit-content;
+    padding-top: 30svh;
+    padding-left: var(--pad);
+    font-size: 12svw;
+    font-weight: 500;
+    line-height: 12svw;
+    letter-spacing: -0.04em;
+    text-transform: uppercase;
+  }
+
+  .title span:last-child {
+    padding-left: 3.45ch;
+  }
+
+  .cards-wrapper {
+    position: sticky;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100svh;
+  }
+
+  /* Desktop height is fixed, so the section can skip rendering until it approaches. */
+  @media (min-width: 769px) {
+    .cards {
+      content-visibility: auto;
+      contain-intrinsic-size: auto 100vw auto 680svh;
+    }
+  }
+
+  .card-stack {
+    --y: 0%;
+    position: absolute;
+    top: 5svh;
+    left: 50%;
+    width: 100%;
+    height: 30svw;
+    transform: translate(-50%, var(--y));
+    perspective: 1000px;
+    perspective-origin: center;
+  }
+
+  @media (max-width: 768px) {
+    .cards {
+      height: auto;
+      margin-top: -100svh;
+    }
+    .title {
+      align-items: center;
+      width: auto;
+      padding: 8rem 0 5rem;
+      font-size: 15vw;
+      line-height: 1;
+      text-align: center;
+    }
+    .title span:last-child {
+      padding-left: 0;
+    }
+    .cards-wrapper {
+      position: relative;
+      height: auto;
+      margin-top: 10svh;
+      padding-bottom: 60svh;
+    }
+    .card-stack {
+      position: relative;
+      top: 0;
+      left: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4rem;
+      height: auto;
+      transform: none;
+    }
+  }
+</style>

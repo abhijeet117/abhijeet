@@ -1,0 +1,107 @@
+---
+import LedgerRow from "./LedgerRow.astro";
+import { profile } from "../data/profile";
+import { repoGroups, totals } from "../lib/contributions";
+---
+
+<section id="contributions" class="ledger" aria-labelledby="ledger-title">
+  <div class="ledger-top">
+    <h2 id="ledger-title" class="ledger-title"><span data-scramble>Contribution ledger</span></h2>
+    <p class="ledger-info"><span data-scramble>{profile.ledger.join(" ")}</span></p>
+  </div>
+
+  <div class="ledger-table">
+    <div class="ledger-head" aria-hidden="true">
+      <span data-scramble>Repository</span>
+      <span class="head-rule"></span>
+      <span class="head-count" data-scramble>Merged</span>
+      <span></span>
+    </div>
+    {repoGroups.map((g) => <LedgerRow group={g} />)}
+  </div>
+
+  <p class="ledger-more">
+    <a href="/contributions/">Search and filter all {totals.prs} pull requests by repository</a>
+  </p>
+</section>
+
+<style>
+  .ledger {
+    position: relative;
+    padding: 8rem 4rem;
+  }
+
+  .ledger-top {
+    margin-bottom: 4rem;
+  }
+
+  .ledger-title {
+    margin-bottom: 1rem;
+    font-size: 4rem;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.03em;
+  }
+
+  .ledger-info {
+    max-width: 40rem;
+    font-size: 1.15rem;
+    color: var(--muted);
+  }
+
+  /* --cols is inherited by LedgerRow so the header and rows share one grid. */
+  .ledger-table {
+    --cols: minmax(0, 36vw) minmax(2rem, 1fr) 9rem auto;
+    --col-gap: 2rem;
+    font-size: 1.15rem;
+  }
+
+  .ledger-head {
+    display: grid;
+    grid-template-columns: var(--cols);
+    align-items: center;
+    gap: var(--col-gap);
+    padding-bottom: 0.6rem;
+    font-weight: 700;
+    font-size: 1.5rem;
+  }
+
+  .head-count {
+    text-align: right;
+  }
+
+  .ledger-more {
+    margin-top: 3rem;
+    font-size: 1.1rem;
+    font-weight: 500;
+  }
+
+  .ledger-more a {
+    text-underline-offset: 0.3em;
+  }
+
+  @media (max-width: 1100px) {
+    .ledger {
+      padding: 8rem 2.5rem;
+    }
+    .ledger-table {
+      --cols: minmax(0, 1fr) 5rem auto;
+      --col-gap: 1rem;
+    }
+    .head-rule {
+      display: none;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .ledger {
+      padding: 6rem 1.25rem;
+    }
+    .ledger-title {
+      font-size: 10vw;
+    }
+    .ledger-head {
+      font-size: 1rem;
+    }
+  }
+</style>

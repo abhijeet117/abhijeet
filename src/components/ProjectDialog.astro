@@ -1,0 +1,173 @@
+---
+import type { Project } from "../lib/types";
+
+interface Props {
+  project: Project;
+  index: number;
+  tone: "lime" | "ink" | "paper";
+}
+
+const { project, index, tone } = Astro.props;
+---
+
+<dialog id={`project-${index}`} class:list={["view", `tone-${tone}`]} aria-labelledby={`project-${index}-title`} data-project-view>
+  <span class="view-name" aria-hidden="true">{project.name}</span>
+  <div class="view-shade" aria-hidden="true" />
+  <div class="view-body" data-view-body>
+    <form method="dialog" data-view-close>
+      <button class="view-back" data-cursor-mini>
+        <svg width="21" height="14" viewBox="0 0 21 14" fill="none" aria-hidden="true">
+          <path d="M20 7H2m0 0 6-6M2 7l6 6" stroke="currentColor" stroke-width="2" />
+        </svg>
+        Go back
+      </button>
+    </form>
+    <h3 id={`project-${index}-title`} class="view-title">{project.name}</h3>
+    <p class="view-info">{project.summary}</p>
+    <ul class="view-stack">
+      {project.stack.map((s) => (
+        <li>{s}</li>
+      ))}
+    </ul>
+    <p class="view-links">
+      <a href={project.repoUrl} rel="noopener">Source on GitHub</a>
+      {project.liveUrl && (
+        <a href={project.liveUrl} rel="noopener">
+          Live demo
+        </a>
+      )}
+    </p>
+  </div>
+</dialog>
+
+<style>
+  .tone-lime {
+    background: var(--accent);
+    color: var(--ink);
+  }
+  .tone-ink {
+    background: var(--ink);
+    color: var(--white);
+  }
+  .tone-paper {
+    background: var(--white);
+    color: var(--ink);
+  }
+
+  .view {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    border: 0;
+    overflow: hidden;
+  }
+
+  .view[open] {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+  }
+
+  /* The panel grows out of the poster (clip-path, driven by the motion script) over the page. */
+  .view::backdrop {
+    background: transparent;
+  }
+
+  .view-name {
+    position: absolute;
+    top: -0.08em;
+    left: -0.02em;
+    font-family: var(--font-display);
+    font-size: 26vw;
+    line-height: 0.85;
+    text-transform: uppercase;
+    white-space: nowrap;
+    opacity: 0.16;
+  }
+
+  .view-shade {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(0deg, #000, #000c 25%, #0006 55%, #0000);
+  }
+
+  .view-body {
+    --focus: var(--accent);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 4rem 6rem;
+    color: var(--white);
+  }
+
+  .view-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5em 1em;
+    border-radius: 3rem;
+    background: rgba(217, 217, 217, 0.3);
+    font-weight: 600;
+    transition: background-color 0.2s ease;
+  }
+
+  @media (hover: hover) {
+    .view-back:hover {
+      background: rgba(217, 217, 217, 0.5);
+    }
+  }
+
+  .view-title {
+    font-size: 3.4em;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.04rem;
+  }
+
+  .view-info {
+    max-width: 30em;
+    font-size: 1.3em;
+    line-height: 1.6;
+  }
+
+  .view-stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+  }
+
+  .view-stack li {
+    padding: 0.2rem 0.7rem;
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    border-radius: 2rem;
+  }
+
+  .view-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    margin-top: 0.5rem;
+    font-size: 1.1rem;
+    font-weight: 600;
+  }
+
+  .view-links a {
+    color: var(--accent);
+    text-underline-offset: 0.3em;
+  }
+
+  @media (max-width: 768px) {
+    .view-body {
+      padding: 3rem 1.5rem;
+    }
+    .view-title {
+      font-size: 2.4em;
+    }
+  }
+</style>

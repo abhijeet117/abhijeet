@@ -1,0 +1,220 @@
+---
+import Icon, { type IconName } from "./Icon.astro";
+import FooterStickers from "./FooterStickers.astro";
+import { profile, socials } from "../data/profile";
+
+const icons: Record<string, IconName> = { GitHub: "github", X: "x", LinkedIn: "linkedin", Instagram: "instagram" };
+const year = new Date().getUTCFullYear();
+---
+
+<footer id="contact" class="footer deferred" data-footer aria-labelledby="contact-title">
+  <div class="wave" aria-hidden="true"></div>
+
+  <div class="footer-mid" data-footer-mid>
+    <FooterStickers />
+
+    <h2 id="contact-title" class="sr-only">Contact</h2>
+    <a class="footer-cta" href={`mailto:${profile.email}`} data-cursor-mini>Say hello!!</a>
+  </div>
+
+  <div class="wave wave--down" aria-hidden="true"></div>
+
+  <div class="footer-bottom">
+    <figure class="quote">
+      <blockquote><p>{profile.motto}</p></blockquote>
+    </figure>
+
+    <div class="end">
+      <div class="who">
+        <p class="wordmark">{profile.givenName.toLowerCase()}</p>
+        <p class="who-meta">
+          <a href={`mailto:${profile.email}`}>{profile.email}</a>
+        </p>
+      </div>
+      <ul class="socials">
+        {
+          socials.map((s) => (
+            <li>
+              <a href={s.url} rel="me noopener" aria-label={`${s.label}: ${s.handle}`}>
+                <Icon name={icons[s.label] ?? "arrow"} size={28} />
+              </a>
+            </li>
+          ))
+        }
+        <li>
+          <a href={`mailto:${profile.email}`} aria-label={`Email ${profile.email}`}>
+            <Icon name="mail" size={28} />
+          </a>
+        </li>
+      </ul>
+    </div>
+    <p class="colophon">&copy; {year} {profile.name}. Built with Astro.</p>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    --cell: clamp(4em, 5vw, 6em);
+    position: relative;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    height: 100svh;
+    min-height: 44rem;
+    background:
+      linear-gradient(var(--ink) 2px, transparent 2px) 0 0 / var(--cell) var(--cell),
+      linear-gradient(90deg, var(--ink) 2px, transparent 2px) 0 0 / var(--cell) var(--cell),
+      var(--grain),
+      var(--paper);
+    color: var(--white);
+  }
+
+  .wave {
+    height: 7rem;
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='20'%3E%3Cpath d='M0 0h72v10c-9 0-9 10-18 10S45 10 36 10s-9 10-18 10S9 10 0 10z'/%3E%3C/svg%3E")
+        bottom / 4.5rem 1.25rem repeat-x,
+      linear-gradient(var(--ink), var(--ink)) top / 100% calc(100% - 1.2rem) no-repeat;
+  }
+
+  .wave--down {
+    rotate: 180deg;
+    margin-top: -1px;
+  }
+
+  /* Grows from nothing to half the footer as it scrolls in (GSAP tweens --height). */
+  .footer-mid {
+    position: relative;
+    z-index: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: var(--height, 50%);
+    font-size: clamp(0.8rem, 1vw, 1rem);
+  }
+
+  .footer-cta {
+    position: relative;
+    z-index: 3;
+    padding: 1.1em 3em;
+    border-radius: 5em;
+    background: var(--accent);
+    color: var(--ink);
+    font-family: var(--font-hand);
+    font-size: clamp(1.6rem, 2.2rem, 7vw);
+    font-weight: 700;
+    line-height: 1;
+    text-decoration: none;
+    box-shadow: 0 0.4em 0 0.25em var(--ink);
+    outline: 0.12em solid var(--ink);
+    translate: 0 -0.4em;
+    transition: all 0.2s var(--ease-press);
+  }
+
+  @media (hover: hover) {
+    .footer-cta:hover {
+      scale: 1.03;
+    }
+  }
+
+  .footer-cta:active {
+    translate: 0 0;
+    box-shadow: 0 0.15em 0 0.25em var(--ink);
+    transition-duration: 0.1s;
+  }
+
+  .footer-cta:focus-visible {
+    outline: 0.12em solid var(--ink);
+    box-shadow:
+      0 0.4em 0 0.25em var(--ink),
+      0 0 0 0.45em var(--white),
+      0 0 0 0.6em var(--ink);
+  }
+
+  .footer-bottom {
+    --focus: var(--accent);
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 2.5rem;
+    margin-top: -1px;
+    padding: 2.5rem 2rem 1.5rem;
+    background: var(--ink);
+  }
+
+  .quote {
+    max-width: 38rem;
+    margin-left: auto;
+  }
+
+  .quote blockquote {
+    font-size: clamp(1.05rem, 1.45rem, 4.4vw);
+    font-weight: 500;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+  }
+
+  .end {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 2rem;
+  }
+
+  .who {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .wordmark {
+    font-size: clamp(3.5rem, 10vw, 10rem);
+    font-weight: 600;
+    line-height: 0.8;
+    letter-spacing: -0.05em;
+  }
+
+  .who-meta {
+    margin-top: 1rem;
+    font-family: var(--font-mono);
+    font-size: 0.95rem;
+  }
+
+  .who-meta a {
+    text-underline-offset: 0.3em;
+  }
+
+  .socials {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .socials a {
+    display: grid;
+    place-items: center;
+    width: 2.9rem;
+    height: 2.9rem;
+    border-radius: 50%;
+    transition: scale 0.2s ease-in-out, color 0.2s ease-in-out;
+  }
+
+  @media (hover: hover) {
+    .socials a:hover {
+      scale: 1.1;
+      color: var(--accent);
+    }
+  }
+
+  .colophon {
+    font-size: 0.8rem;
+    color: var(--muted-dark);
+  }
+
+  @media (max-width: 768px) {
+    .quote {
+      margin-left: 0;
+    }
+  }
+</style>

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Showreel composition</title>
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Anton&family=Big+Shoulders+Display:wght@900&family=IBM+Plex+Mono:wght@600&family=Inter+Tight:wght@900&family=Unbounded:wght@900&display=block"
+    />
+    <style>
+      html,
+      body {
+        margin: 0;
+        background: #000;
+      }
+      #f {
+        position: relative;
+        width: 1280px;
+        height: 720px;
+        overflow: hidden;
+        background: #000;
+      }
+      #f * {
+        box-sizing: border-box;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="f"></div>
+    <script type="module">
+      import { renderAt, checkTimeline, DURATION } from "./engine.js";
+      import "./shots-1.js";
+      import "./shots-2.js";
+      import "./shots-3.js";
+
+      const root = document.getElementById("f");
+      await Promise.all(["900 40px Unbounded", "40px Anton", "900 40px 'Big Shoulders Display'", "600 16px 'IBM Plex Mono'", "900 40px 'Inter Tight'"].map((f) => document.fonts.load(f)));
+      window.renderAt = (t) => renderAt(root, t);
+      window.reel = { duration: DURATION, timeline: checkTimeline() };
+    </script>
+  </body>
+</html>

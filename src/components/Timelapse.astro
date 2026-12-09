@@ -1,0 +1,204 @@
+---
+import { contributions } from "../data/contributions";
+import { totals, formatDate, formatMonth } from "../lib/contributions";
+
+// Oldest first: scrolling plays the merges back in the order they happened.
+const frames = [...contributions].sort((a, b) => a.mergedAt.localeCompare(b.mergedAt));
+---
+
+<section class="timelapse deferred" data-timelapse aria-labelledby="timelapse-title">
+  <div class="video-wrapper" aria-hidden="true">
+    <div class="frame" data-tl-frame>
+      <div class="readout">
+        <p class="count" data-tl-count>00</p>
+        <div class="meta">
+          <p class="date" data-tl-date>{formatDate(frames[0]!.mergedAt)}</p>
+          <p class="pr" data-tl-pr>{frames[0]!.repo} #{frames[0]!.number}</p>
+          <p class="pr-title" data-tl-title>{frames[0]!.title}</p>
+        </div>
+      </div>
+      <ol class="grid">
+        {
+          frames.map((c) => (
+            <li class="cell" data-tl-cell data-date={formatDate(c.mergedAt)} data-pr={`${c.repo} #${c.number}`} data-title={c.title} />
+          ))
+        }
+      </ol>
+    </div>
+  </div>
+
+  <div class="join-wrapper" data-tl-join>
+    <div class="gradient-bg" aria-hidden="true"></div>
+    <div class="container">
+      <h2 id="timelapse-title" class="heading">{totals.prs} merged pull requests.</h2>
+      <p class="information">
+        {totals.repos} upstream projects, merged between {formatMonth(totals.earliest.mergedAt)} and {formatMonth(totals.latest.mergedAt)}. Every row links to the merged diff on GitHub.
+      </p>
+      <a class="joinbtn" href="/contributions/" data-cursor-mini>Browse all {totals.prs}</a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .timelapse {
+    --focus: var(--accent);
+    position: relative;
+    z-index: 5;
+    height: 500svh;
+    margin-top: -100svh;
+    background: var(--ink);
+    color: var(--white);
+  }
+
+  .video-wrapper {
+    position: sticky;
+    top: 0;
+    left: 0;
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100svh;
+    overflow: hidden;
+  }
+
+  .frame {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: clamp(2rem, 6vw, 7rem);
+    width: min(88vw, 78rem);
+  }
+
+  .readout {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .count {
+    font-family: var(--font-display);
+    font-size: clamp(7rem, 26svh, 18rem);
+    line-height: 0.8;
+    color: var(--accent);
+  }
+
+  .meta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    min-height: 9rem;
+  }
+
+  .date {
+    font-family: var(--font-pixel);
+    font-size: 1.1rem;
+    color: var(--muted-dark);
+  }
+
+  .pr {
+    font-family: var(--font-mono);
+    font-size: 1rem;
+    color: var(--accent);
+  }
+
+  .pr-title {
+    max-width: 36rem;
+    font-size: clamp(1.2rem, 2rem, 4.5vw);
+    font-weight: 500;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 0.5rem;
+  }
+
+  .cell {
+    width: clamp(1.6rem, 6svh, 3.6rem);
+    aspect-ratio: 1;
+    border: 1px solid #2c2c2c;
+    border-radius: 0.3rem;
+    background: #121212;
+    transition: background-color 0.2s ease, border-color 0.2s ease, scale 0.3s var(--ease-bounce);
+  }
+
+  .cell.on {
+    border-color: var(--accent);
+    background: var(--accent);
+  }
+
+  .cell.now {
+    scale: 1.25;
+  }
+
+  .join-wrapper {
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    height: 100svh;
+    margin-top: 200svh;
+    padding: 6rem;
+  }
+
+  .gradient-bg {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 200svh;
+    background: linear-gradient(0deg, #000, #000c 5%, #0006 35%, #0000004d, #0003, #0000001a 65%, #0000);
+    pointer-events: none;
+  }
+
+  .container {
+    position: relative;
+    z-index: 25;
+    display: flex;
+    flex-direction: column;
+    gap: 2em;
+    max-width: 30rem;
+  }
+
+  .joinbtn {
+    display: grid;
+    place-items: center;
+    width: 10em;
+    height: 3em;
+    background: var(--white);
+    color: var(--ink);
+    font-size: 1.2em;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    text-decoration: none;
+    transition: background-color 0.3s ease, scale 0.3s ease;
+  }
+
+  @media (hover: hover) {
+    .joinbtn:hover {
+      background: var(--accent);
+      scale: 1.05;
+    }
+  }
+
+  .joinbtn:active {
+    filter: brightness(0.8);
+    scale: 0.95;
+  }
+
+  @media (max-width: 768px) {
+    .frame {
+      grid-template-columns: 1fr;
+    }
+    .join-wrapper {
+      padding: 6rem 1.5rem;
+      font-size: 0.85rem;
+    }
+    .gradient-bg {
+      background: linear-gradient(0deg, #000, #000c 15%, #0000004d 45%, #0003, #0000001a 65%, #0000);
+    }
+  }
+</style>

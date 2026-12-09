@@ -1,0 +1,89 @@
+---
+import { Font } from "astro:assets";
+import "../styles/global.css";
+import { profile } from "../data/profile";
+import { OG_IMAGE, SITE_LOCALE, SITE_NAME, absolute } from "../lib/site";
+
+interface Props {
+  title: string;
+  description: string;
+  ogType?: "profile" | "website";
+  jsonLd: object;
+  bodyClass?: string;
+  themeColor?: string;
+  noindex?: boolean;
+  /** Font families used above the fold; only these get <link rel="preload">. */
+  preloadFonts?: readonly FontKey[];
+}
+
+type FontKey = "sans" | "display" | "wide" | "mono" | "pixel" | "hand" | "hero";
+
+const { title, description, ogType = "website", jsonLd, bodyClass, themeColor = "#e1e1e1", noindex = false, preloadFonts = ["sans"] } = Astro.props;
+const pre = (key: FontKey) => preloadFonts.includes(key);
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const ogImage = absolute(OG_IMAGE.path, Astro.site);
+const ld = JSON.stringify(jsonLd).replace(/</g, "\\u003c");
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta name="robots" content={noindex ? "noindex, follow" : "index, follow, max-image-preview:large"} />
+    <meta name="author" content={profile.name} />
+    <meta name="theme-color" content={themeColor} />
+    <meta name="generator" content={Astro.generator} />
+
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
+    <link rel="alternate" type="text/plain" href="/llms.txt" title="Plain-text profile summary" />
+
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:locale" content={SITE_LOCALE} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content={String(OG_IMAGE.width)} />
+    <meta property="og:image:height" content={String(OG_IMAGE.height)} />
+    <meta property="og:image:alt" content={OG_IMAGE.alt} />
+    {
+      ogType === "profile" && (
+        <>
+          <meta property="profile:first_name" content={profile.givenName} />
+          <meta property="profile:last_name" content={profile.familyName} />
+          <meta property="profile:username" content={profile.username} />
+        </>
+      )
+    }
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:creator" content="@abhijeet117_" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={OG_IMAGE.alt} />
+
+    <Font cssVariable="--font-sans" preload={pre("sans")} />
+    <Font cssVariable="--font-display" preload={pre("display")} />
+    <Font cssVariable="--font-hero" preload={pre("hero")} />
+    <Font cssVariable="--font-wide" preload={pre("wide")} />
+    <Font cssVariable="--font-mono" preload={pre("mono")} />
+    <Font cssVariable="--font-pixel" preload={pre("pixel")} />
+    <Font cssVariable="--font-hand" preload={pre("hand")} />
+    <Font cssVariable="--font-marker" />
+
+    <script type="application/ld+json" set:html={ld} />
+    <slot name="head" />
+  </head>
+  <body class={bodyClass}>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <slot />
+  </body>
+</html>

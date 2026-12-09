@@ -1,0 +1,175 @@
+---
+// Frame, scroll progress bar and cursor follower. All decorative.
+---
+
+<div class="frame" aria-hidden="true"></div>
+<div class="progress" data-progress aria-hidden="true"><div class="progress-bar" data-progress-bar></div></div>
+<div class="follower mini" data-follower aria-hidden="true">
+  <svg class="follower-icon" viewBox="0 0 24 24" width="36" height="36"><path d="M7 17 17 7M8 7h9v9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+  <span class="follower-label" data-follower-label></span>
+</div>
+
+<script>
+  import "../scripts/motion/index";
+</script>
+
+<style>
+  /* The page sits inside a black rounded frame while body.clipped is set (from the end of the
+     timelapse). GSAP can tween --clip-size / --clip-round inline to release it. */
+  :global(body.clipped) {
+    --clip-size: 1.5rem;
+    --clip-round: 1rem;
+  }
+
+  @media (max-width: 768px) {
+    :global(body.clipped) {
+      --clip-size: 0.8rem;
+    }
+  }
+
+  :global(body.footer) {
+    --clip-size: 0rem;
+    --clip-round: 0rem;
+  }
+
+  .frame {
+    position: fixed;
+    inset: var(--clip-size, 0rem);
+    z-index: 95;
+    border-radius: var(--clip-round, 0rem);
+    /* Covers the gap between the rounded inner edge and the viewport (inset is at most 1.5rem). */
+    box-shadow: 0 0 0 3rem var(--ink);
+    pointer-events: none;
+    transition:
+      inset 0.6s var(--ease-nav) 0.2s,
+      border-radius 0.6s var(--ease-nav) 0.2s;
+  }
+
+  .progress {
+    position: fixed;
+    top: 50%;
+    right: 1rem;
+    z-index: 100;
+    width: 0.4rem;
+    height: 15svh;
+    border: 1px solid var(--ink);
+    border-radius: 5px;
+    background: var(--ink);
+    overflow: hidden;
+    opacity: 0;
+    translate: 0 -50%;
+    transition:
+      opacity 0.6s var(--ease-nav) 0.2s,
+      right 0.6s var(--ease-nav) 0.2s;
+  }
+
+  .progress.active {
+    opacity: 1;
+  }
+
+  :global(body.clipped) .progress {
+    right: 3rem;
+  }
+
+  .progress-bar {
+    width: 100%;
+    height: 0;
+    border-radius: 5px;
+    background: var(--white);
+    transition: height 0.1s linear;
+  }
+
+  /* Cursor follower: a 1rem dot by default, a white disc with a label over [data-cursor]
+     targets, and nothing over [data-cursor-mini] controls. */
+  .follower {
+    position: fixed;
+    top: -100px;
+    left: -100px;
+    z-index: 115;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 6.25em;
+    height: 6.25em;
+    border-radius: 50%;
+    background: var(--white);
+    color: var(--ink);
+    pointer-events: none;
+    transition:
+      width 0.3s ease-in-out,
+      height 0.3s ease-in-out,
+      opacity 0.3s ease-in-out,
+      background-color 0.3s ease-in-out;
+  }
+
+  .follower.mini {
+    width: 1rem;
+    height: 1rem;
+    background: var(--ink);
+    opacity: 0.7;
+  }
+
+  .follower.extra,
+  :global(body.footer) .follower {
+    width: 0;
+    height: 0;
+  }
+
+  :global(body.clipped) .follower:not(.mini) {
+    width: 5em;
+    height: 5em;
+  }
+
+  .follower-icon {
+    width: 35%;
+    height: 35%;
+    transition: transform 0.3s ease-in-out;
+  }
+
+  .follower.mini .follower-icon,
+  .follower.extra .follower-icon {
+    transform: scale(0);
+  }
+
+  .follower-label {
+    position: absolute;
+    top: 50%;
+    left: 110%;
+    width: max-content;
+    translate: 0 -50%;
+    font-family: var(--font-pixel);
+    font-size: 1.4rem;
+    line-height: 1.2;
+    color: var(--white);
+    text-shadow: 0 0 2px rgba(0, 0, 0, 0.5), 0 0 12px rgba(0, 0, 0, 0.35);
+    transition: opacity 0.3s ease-in-out;
+  }
+
+  .follower.mini .follower-label,
+  .follower.extra .follower-label {
+    opacity: 0;
+  }
+
+  /* Shown after the first real mouse or pen movement, so touch-only devices never see it
+     but touchscreen laptops used with a mouse do. */
+  :global(html:not(.has-mouse)) .follower {
+    display: none;
+  }
+
+  @media (max-width: 768px) {
+    .progress {
+      top: 0;
+      right: 0;
+      width: 0.2rem;
+      height: 100%;
+      border: 0;
+      border-radius: 0;
+      background: none;
+      translate: none;
+    }
+    .progress-bar {
+      background: rgba(128, 128, 128, 0.7);
+    }
+  }
+</style>

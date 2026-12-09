@@ -1,0 +1,159 @@
+---
+import { profile } from "../data/profile";
+import { repoGroups, totals } from "../lib/contributions";
+
+// Twelve words cycle every 1.25s (15s loop), then the first repeats so the loop is seamless.
+const words = [...repoGroups.map((g) => g.slug), `${totals.prs} merged PRs`, profile.heroLine].slice(0, 12);
+const ribbon = Array.from({ length: 10 }, (_, i) => i);
+---
+
+<div class="loader" data-loader aria-hidden="true">
+  <div class="words-wrapper">
+    <div class="words">
+      {[...words, words[0]].map((w, i) => <span class="word" style={`--i:${i}`} data-word={w} />)}
+    </div>
+  </div>
+  <div class="progress-meter" data-odometer>
+    {
+      [0, 1, 2].map(() => (
+        <span class="digit">
+          <span class="ribbon" data-ribbon>
+            {ribbon.map((n) => (
+              <span>{n}</span>
+            ))}
+          </span>
+        </span>
+      ))
+    }
+  </div>
+</div>
+
+<style>
+  /* Full-screen panel clipped to a 1rem inset; the exit animates only clip-path and transform,
+     so it never triggers layout while the page behind it is still settling. */
+  .loader {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 150;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    width: 100vw;
+    height: 100svh;
+    clip-path: inset(1rem round 1rem);
+    background: var(--ink);
+    color: var(--white);
+    cursor: default;
+    pointer-events: all;
+  }
+
+  :global(html.loading) .loader,
+  .loader.loaded {
+    display: flex;
+  }
+
+  @keyframes loader-loaded {
+    to {
+      clip-path: inset(0 round 0);
+    }
+  }
+
+  .loader.loaded {
+    animation: loader-loaded 0.7s var(--ease-nav) 0.2s forwards;
+    transform: translateY(-100svh);
+    transition: transform 0.8s var(--ease-nav) 0.9s;
+  }
+
+  .words-wrapper {
+    position: relative;
+    height: 3rem;
+    overflow: hidden;
+    font-family: var(--font-pixel);
+    font-size: 2rem;
+    text-align: center;
+    color: var(--accent);
+  }
+
+  /* The words slide up one slot every 1.25s (15s loop). Instead of a
+     gradient overlay (which cost ~2s of blocked main thread on mobile in Lighthouse), each word
+     fades in as it reaches the centre and out as it leaves, timed by its index. */
+  .words {
+    animation: words 15s infinite;
+  }
+  .word {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 3rem;
+    white-space: nowrap;
+    opacity: 0;
+    animation: word-fade 15s infinite;
+    animation-delay: calc(var(--i) * 1.25s - 1.25s);
+  }
+
+  /* Decorative text: drawn as generated content so mid-fade frames are not audited as body text. */
+  .word::before {
+    content: attr(data-word);
+  }
+
+  @keyframes words {
+    0% { transform: translateY(0); }
+    8.33% { transform: translateY(-3rem); }
+    16.66% { transform: translateY(-6rem); }
+    25% { transform: translateY(-9rem); }
+    33.33% { transform: translateY(-12rem); }
+    41.66% { transform: translateY(-15rem); }
+    50% { transform: translateY(-18rem); }
+    58.33% { transform: translateY(-21rem); }
+    66.66% { transform: translateY(-24rem); }
+    75% { transform: translateY(-27rem); }
+    83.33% { transform: translateY(-30rem); }
+    91.66% { transform: translateY(-33rem); }
+    100% { transform: translateY(-36rem); }
+  }
+
+  @keyframes word-fade {
+    0% { opacity: 0; }
+    8.33% { opacity: 1; }
+    16.66% { opacity: 0; }
+    100% { opacity: 0; }
+  }
+
+  .progress-meter {
+    position: absolute;
+    bottom: 2rem;
+    left: 4rem;
+    display: flex;
+    font-family: var(--font-pixel);
+    font-size: 100px;
+    line-height: 1;
+  }
+
+  .digit {
+    height: 1em;
+    overflow: hidden;
+  }
+
+  .ribbon {
+    display: flex;
+    flex-direction: column;
+    transition: transform 1s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .ribbon span {
+    height: 1em;
+  }
+
+  @media (max-width: 768px) {
+    .progress-meter {
+      left: 3rem;
+      font-size: 40px;
+    }
+    .words-wrapper {
+      font-size: 1.3rem;
+    }
+  }
+</style>
